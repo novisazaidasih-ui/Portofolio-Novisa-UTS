@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ profile.brand_name }} — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{--cream:#e9e8e3;--ink:#0b0b0d;--mute:#8a8a86;--acc:#4d7cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--ink);color:var(--cream);overflow-x:hidden}
+body.lock{overflow:hidden;height:100vh}
+a{color:inherit;text-decoration:none}
+img{display:block}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.c{display:inline-block}
+/* ===== LOADER ===== */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:100;display:grid;place-items:center}
+.logo{position:relative;font-size:clamp(48px,12vw,110px);font-weight:600;letter-spacing:.3em;padding-left:.3em;color:#fff;animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 16px #fff6,0 0 50px #6f8cff55}to{text-shadow:0 0 28px #fffc,0 0 100px #6f8cffcc}}
+.logo svg{position:absolute;right:-12%;top:-70%;width:45%;height:130%;overflow:visible}
+.logo path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:draw 2.4s .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#count{position:absolute;bottom:6vh;right:5vw;font-size:14px;letter-spacing:.2em;color:var(--mute)}
+/* ===== NAV + CURSOR ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;mix-blend-mode:difference;color:#fff;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+nav b{font-size:17px}nav div{display:flex;gap:2.4vw}
+nav a{position:relative}nav a::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:#fff;transition:width .3s}nav a:hover::after{width:100%}
+#ring,#dot{position:fixed;top:0;left:0;pointer-events:none;z-index:200;mix-blend-mode:difference;border-radius:50%}
+#dot{width:6px;height:6px;background:#fff;margin:-3px 0 0 -3px}
+#ring{width:38px;height:38px;border:1px solid #fff;margin:-19px 0 0 -19px;display:grid;place-items:center;font-size:0;transition:width .3s,height .3s,margin .3s,background .3s}
+#ring.h{width:84px;height:84px;margin:-42px 0 0 -42px;background:#fff}
+/* ===== HERO ===== */
+.hero{background:var(--cream);color:var(--ink);min-height:100vh;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:15vh;overflow:hidden}
+.hero h1{font-size:clamp(52px,14vw,230px);font-weight:800;letter-spacing:-.045em;line-height:.88;white-space:nowrap;position:relative;z-index:1}
+.hero h2{font-size:clamp(14px,2vw,26px);font-weight:300;letter-spacing:.9em;padding-left:.9em;margin-top:1.2vw;position:relative;z-index:3;mix-blend-mode:multiply}
+.portrait{position:relative;z-index:2;width:min(30vw,360px);min-width:200px;aspect-ratio:3/3.7;margin-top:-3.5vw;background:#bdbdb9;overflow:hidden}
+.portrait img,.portrait svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.portrait img{filter:grayscale(1) contrast(1.25) brightness(.95)}
+.tg{position:absolute;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;z-index:3}
+.tg.l{left:4vw;bottom:9vh}.tg.r{right:4vw;bottom:9vh;text-align:right;line-height:1.7}
+.lead{position:absolute;right:4vw;top:48vh;max-width:200px;font-size:12px;line-height:1.55;color:#444;z-index:3}
+.plus{position:absolute;font-size:22px;font-weight:300;z-index:3}
+.scroll{position:absolute;left:4vw;top:48vh;font-size:11px;letter-spacing:.2em;writing-mode:vertical-rl;z-index:3}
+/* ===== MARQUEE ===== */
+.mq{background:var(--ink);overflow:hidden;white-space:nowrap;padding:26px 0;border-block:1px solid #222}
+.mq div{display:inline-block;animation:mq 22s linear infinite;font-size:clamp(28px,5vw,64px);font-weight:800;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px #666}
+.mq span{margin:0 28px}.mq span:nth-child(even){color:var(--cream);-webkit-text-stroke:0}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* ===== ABOUT ===== */
+.about{position:relative;background:#0b0b0d;overflow:hidden}
+.bg{position:absolute;inset:-10% 0;background:
+ radial-gradient(ellipse at 50% 45%,transparent 25%,#0b0b0d 78%),
+ repeating-linear-gradient(115deg,#ffffff0d 0 1px,transparent 1px 7px),
+ repeating-linear-gradient(25deg,#ffffff08 0 1px,transparent 1px 11px),
+ radial-gradient(circle at 30% 30%,#3a3a42,#0b0b0d 70%)}
+.grain{position:absolute;inset:0;opacity:.18;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage{position:relative;height:100vh;display:grid;place-items:center}
+.stage .card2{width:min(26vw,300px);min-width:170px;aspect-ratio:3/4;background:linear-gradient(160deg,#d9d8d2,#8d8c86) center/cover;position:relative}
+.stage .card2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.2)}
+.stage h2{position:absolute;font-size:clamp(60px,15vw,240px);font-weight:800;letter-spacing:-.05em;line-height:.85;text-align:center;color:#cfcfcf;mix-blend-mode:difference;z-index:2;pointer-events:none}
+.copy{position:relative;max-width:1000px;margin:0 auto;padding:12vh 6vw}
+.copy p{font-size:clamp(22px,3.4vw,44px);font-weight:600;line-height:1.25;letter-spacing:-.02em}
+.copy p .t{opacity:.15}
+.stats{display:flex;gap:6vw;margin-top:8vh;flex-wrap:wrap}
+.stats b{display:block;font-size:clamp(44px,6vw,80px);font-weight:600}
+.stats span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+/* ===== EXPERIENCE (horizontal) ===== */
+.exp{height:100vh;overflow:hidden;background:var(--ink);display:flex;align-items:center}
+.track{display:flex;align-items:center;gap:6vw;padding:0 8vw;will-change:transform}
+.track h2{font-size:clamp(70px,16vw,260px);font-weight:800;letter-spacing:-.05em;line-height:.85;color:#c4c4c4;white-space:nowrap;flex:none}
+.job{flex:none;width:min(80vw,420px);border:1px solid #333;padding:34px;min-height:340px;display:flex;flex-direction:column;justify-content:space-between;transition:background .4s,color .4s}
+.job:hover{background:var(--cream);color:var(--ink)}
+.job small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.job h3{font-size:34px;font-weight:600;letter-spacing:-.02em;margin:10px 0 14px}
+.job p{font-size:15px;line-height:1.6;color:var(--mute)}.job:hover p,.job:hover small{color:#555}
+.job i{font-style:normal;font-size:60px;font-weight:800;opacity:.15}
+/* ===== WORKS (Minimalist Editorial List) ===== */
+.works{background:var(--cream);color:var(--ink);padding:16vh 5vw 10vh;position:relative}
+.works-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:7vh;gap:24px;flex-wrap:wrap}
+.works h2{font-size:clamp(50px,13vw,210px);font-weight:800;letter-spacing:-.05em;line-height:.85}
+.works-sub{max-width:300px;font-size:14px;line-height:1.6;color:#444}
+.works-list{border-top:1px solid #0003}
+.work-row{display:grid;grid-template-columns:56px 1.6fr 1fr 44px;align-items:center;gap:16px;padding:30px 10px;border-bottom:1px solid #0003;transition:padding .3s ease,background .3s ease}
+.work-row:hover{padding-left:22px;background:rgba(11,11,13,.03)}
+.work-num{font-size:13px;font-weight:500;opacity:.45;font-variant-numeric:tabular-nums}
+.work-name{font-size:clamp(22px,2.8vw,38px);font-weight:600;letter-spacing:-.02em}
+.work-info{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.work-btn{width:40px;height:40px;border-radius:50%;border:1px solid #0004;display:grid;place-items:center;font-size:16px;transition:all .3s ease}
+.work-row:hover .work-btn{background:var(--ink);color:var(--cream);transform:rotate(45deg)}
+.work-float{position:fixed;top:0;left:0;width:330px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;pointer-events:none;z-index:90;border:1px solid rgba(11,11,13,.2);box-shadow:0 24px 48px rgba(0,0,0,.22);background:#ffffff;opacity:0;transform:scale(.9) rotate(-2deg);transition:opacity .22s ease,transform .28s cubic-bezier(.16,1,.3,1)}
+.work-float.show{opacity:1;transform:scale(1) rotate(0deg)}
+.work-float img{width:100%;height:100%;object-fit:contain;display:block;background:#ffffff}
+/* ===== SERVICES ===== */
+.services{background:var(--cream);color:var(--ink);padding:6vh 5vw 16vh}
+.services h2{font-size:clamp(26px,5vw,64px);font-weight:800;letter-spacing:-.03em;text-align:center;margin-bottom:8vh}
+.srv{max-width:1000px;margin:auto}
+.row{border-top:1px solid #0003;cursor:pointer;padding:28px 0}
+.row:last-child{border-bottom:1px solid #0003}
+.row .hd{display:flex;justify-content:space-between;align-items:center;font-size:clamp(24px,4vw,50px);font-weight:600;letter-spacing:-.02em;transition:padding .3s}
+.row:hover .hd{padding-left:16px}
+.row .pl{font-size:34px;font-weight:300;transition:transform .4s}
+.row.o .pl{transform:rotate(45deg)}
+.row .ds{max-height:0;overflow:hidden;transition:max-height .5s ease;color:#555;font-size:17px;line-height:1.6;max-width:56ch}
+.row.o .ds{max-height:120px;padding-top:14px}
+/* ===== CONTACT ===== */
+.contact{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;padding:10vh 5vw}
+.contact h2{font-size:clamp(54px,14vw,220px);font-weight:800;letter-spacing:-.05em;line-height:.85}
+.mail{display:inline-block;font-size:clamp(20px,3.6vw,46px);border-bottom:2px solid var(--cream);padding-bottom:6px;transition:color .3s,border-color .3s}
+.mail:hover{color:var(--acc);border-color:var(--acc)}
+.soc{display:flex;gap:30px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+footer{padding:28px 5vw;display:flex;justify-content:space-between;font-size:11px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;border-top:1px solid #222}
+@media(max-width:800px){nav div,.lead,.scroll{display:none}.work-row{grid-template-columns:36px 1fr 38px;padding:22px 4px}.work-info{grid-column:2;margin-top:-8px}.work-btn{grid-column:3;grid-row:1/3}.work-float,#ring,#dot{display:none}.track{gap:8vw}}
+</style>
+</head>
+<body class="lock">
+<div id="dot"></div><div id="ring"></div>
+<div class="work-float" id="workFloat"><img id="workFloatImg" src="" alt="Project Preview"></div>
+
+<div id="loader">
+  <div class="logo" id="logo">{{ profile.brand_name }}<svg viewBox="0 0 100 100"><path d="M8 12 C 42 -4, 78 28, 62 62 S 88 96, 94 96"/></svg></div>
+  <div id="count">000</div>
+</div>
+
+<nav><b>{{ profile.brand_name }}●</b><div><a href="#about">About</a><a href="#exp">Experience</a><a href="#works">Works</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="{{ url_for('dashboard') if session.get('logged_in') else url_for('login') }}">{{ 'Dashboard' if session.get('logged_in') else 'Admin' }}</a></div></nav>
+
+<header class="hero">
+  <h1 class="sp" id="h1">{{ profile.hero_title }}</h1>
+  <h2>{{ profile.hero_subtitle }}</h2>
+  <div class="portrait" id="portrait">
+    <svg viewBox="0 0 300 370" preserveAspectRatio="xMidYMax slice" id="fb">
+      <rect width="300" height="370" fill="#c2c2be"/>
+      <path d="M20 370 C 30 300 90 280 150 278 C 210 280 270 300 280 370Z" fill="#0b0b0d"/>
+      <rect x="128" y="225" width="44" height="60" rx="14" fill="#0b0b0d"/>
+      <ellipse cx="150" cy="175" rx="55" ry="68" fill="#0b0b0d"/>
+      <circle cx="105" cy="102" r="14"/><circle cx="130" cy="88" r="16"/><circle cx="165" cy="86" r="17"/><circle cx="195" cy="102" r="15"/><circle cx="92" cy="135" r="11"/><circle cx="210" cy="135" r="11"/>
+    </svg>
+    {% set p_src = profile.portrait_url if profile.portrait_url else url_for('static', filename='image.png') %}
+    {% if p_src and not p_src.startswith('http') and not p_src.startswith('/') %}
+      {% set p_src = url_for('static', filename=p_src) %}
+    {% endif %}
+    <img src="{{ p_src }}" alt="Profile photo" onload="document.getElementById('fb').style.display='none'" onerror="this.style.display='none'">
+  </div>
+  <span class="scroll">SCROLL ↓</span>
+  <span class="tg l">{{ profile.tag_left }}</span>
+  <p class="lead">{{ profile.hero_lead }}</p>
+  <span class="tg r">{{ profile.tag_right|replace('\n', '<br>')|safe }}</span>
+  <span class="plus" style="left:22vw;top:30vh">+</span><span class="plus" style="right:20vw;top:62vh">+</span>
+</header>
+
+<div class="mq"><div>{% for s in skills %}<span>{{ s.name }}</span>{% endfor %}{% for s in skills %}<span>{{ s.name }}</span>{% endfor %}</div></div>
+
+<section class="about" id="about">
+  <div class="bg" id="abg"></div><div class="grain"></div>
+  <div class="stage">
+    {% set a_src = profile.about_image_url if profile.about_image_url else url_for('static', filename='image.png') %}
+    {% if a_src and not a_src.startswith('http') and not a_src.startswith('/') %}
+      {% set a_src = url_for('static', filename=a_src) %}
+    {% endif %}
+    <div class="card2" id="card2"><img src="{{ a_src }}" alt="" onerror="this.style.display='none'"></div>
+    <h2 class="sp">ABOUT<br>ME</h2>
+  </div>
+  <div class="copy">
+    <p id="para">{{ profile.about_text }}</p>
+    <div class="stats">
+      <div><b data-n="{{ profile.stat1_num }}">0</b><span>{{ profile.stat1_label }}</span></div>
+      <div><b data-n="{{ profile.stat2_num }}">0</b><span>{{ profile.stat2_label }}</span></div>
+      <div><b data-n="{{ profile.stat3_num }}">0</b><span>{{ profile.stat3_label }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="exp" id="exp">
+  <div class="track" id="track">
+    <h2>WHERE<br>I’VE BEEN.</h2>
+    {% for exp in experiences %}
+    <div class="job"><div><small>{{ exp.period }}</small><h3>{{ exp.role }}</h3><p>{{ exp.description }}</p></div><i>{{ '%02d' % loop.index }}</i></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="works" id="works">
+  <div class="works-head">
+    <h2 class="sp">SELECTED<br>WORKS</h2>
+    <p class="works-sub">A collection of web development, relational database architecture, and UI design projects.</p>
+  </div>
+  <div class="works-list">
+    {% for project in projects %}
+      {% set img_path = project.image_url %}
+      {% if img_path and not img_path.startswith('http') and not img_path.startswith('/') %}
+        {% set img_path = url_for('static', filename=img_path) %}
+      {% endif %}
+      <a class="work-row" href="{{ project.demo_url or '#' }}" {% if project.demo_url and project.demo_url != '#' %}target="_blank"{% endif %} data-img="{{ img_path or '' }}" data-bg="{{ project.gradient or '#dcdad3' }}">
+        <span class="work-num">{{ '%02d' % loop.index }}</span>
+        <span class="work-name">{{ project.title }}</span>
+        <span class="work-info">{{ project.category }} · {{ project.year }}</span>
+        <span class="work-btn">↗</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="services" id="services">
+  <h2 class="sp">WHAT I CAN DO</h2>
+  <div class="srv">
+    {% for srv in services %}
+    <div class="row {{ 'o' if loop.first else '' }}"><div class="hd">{{ srv.title }}<span class="pl">+</span></div><div class="ds">{{ srv.description }}</div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <h2 class="sp">LET’S TALK</h2>
+  <a class="mail" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+  <div class="soc">
+  <a href="{{ profile.instagram_url or '#' }}" target="_blank">Instagram</a>
+  <a href="{{ profile.linkedin_url or '#' }}" target="_blank">LinkedIn</a>
+  <a href="{{ profile.behance_url or 'https://github.com/novisazaidasih-ui' }}" target="_blank">GitHub</a>
+</div>
+</section>
+<footer><span>© 2026 {{ profile.brand_name }}</span><span>Back to top ↑</span></footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* pecah teks jadi kata & huruf */
+function split(el,chars=true){const t=el.innerHTML.split(/<br\s*\/?>/i);el.innerHTML=t.map(line=>line.trim().split(' ').map(w=>`<span class="w">${chars?[...w].map(c=>`<span class="c">${c}</span>`).join(''):`<span class="c t">${w}</span>`}</span>`).join(' ')).join('<br>');return el.querySelectorAll(chars?'.c':'.t')}
+const heroC=split($('#h1'));gsap.set(heroC,{yPercent:115});
+const secC=$$('.sp:not(#h1)').map(e=>({e,c:split(e)}));secC.forEach(o=>gsap.set(o.c,{yPercent:115}));
+const words=split($('#para'),false);
+/* loader */
+const cnt={v:0};
+gsap.to(cnt,{v:100,duration:2.6,ease:'power1.inOut',onUpdate:()=>$('#count').textContent=String(Math.round(cnt.v)).padStart(3,'0')});
+setTimeout(()=>{
+  gsap.timeline({onComplete:()=>{document.body.classList.remove('lock');ScrollTrigger.refresh()}})
+   .to('#loader',{yPercent:-100,duration:1,ease:'power4.inOut'})
+   .to(heroC,{yPercent:0,duration:1.1,stagger:.045,ease:'power4.out'},'-=.3')
+   .from('.portrait',{clipPath:'inset(100% 0 0 0)',duration:1.2,ease:'power4.out'},'-=1.2')
+   .from('.hero h2,.tg,.lead,.plus,.scroll',{opacity:0,y:20,stagger:.06,duration:.8},'-=.6');
+},2900);
+/* parallax hero */
+addEventListener('mousemove',e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);
+ gsap.to('.portrait',{x:x*28,y:y*18,duration:.8});gsap.to('.hero h1',{x:-x*20,duration:.8});});
+gsap.to('.portrait',{yPercent:-12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+/* judul section muncul */
+secC.forEach(o=>ScrollTrigger.create({trigger:o.e,start:'top 80%',once:true,onEnter:()=>gsap.to(o.c,{yPercent:0,duration:1,stagger:.04,ease:'power4.out'})}));
+/* about */
+gsap.fromTo('#card2',{scale:.55,rotate:-6},{scale:1.25,rotate:0,ease:'none',scrollTrigger:{trigger:'.stage',start:'top bottom',end:'bottom top',scrub:1}});
+gsap.to('#abg',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom top',scrub:true}});
+gsap.to(words,{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'#para',start:'top 80%',end:'bottom 45%',scrub:1}});
+$$('[data-n]').forEach(c=>ScrollTrigger.create({trigger:c,start:'top 90%',once:true,onEnter:()=>{const o={v:0};gsap.to(o,{v:+c.dataset.n,duration:1.6,ease:'power2.out',onUpdate:()=>c.textContent=Math.round(o.v)})}}));
+/* experience horizontal */
+const tr=$('#track');
+gsap.to(tr,{x:()=>-(tr.scrollWidth-innerWidth),ease:'none',scrollTrigger:{trigger:'.exp',pin:true,scrub:1,end:()=>'+='+(tr.scrollWidth-innerWidth),invalidateOnRefresh:true}});
+/* works list + floating preview */
+const floatBox=$('#workFloat'),floatImg=$('#workFloatImg');
+$$('.work-row').forEach(row=>{
+  gsap.from(row,{opacity:0,y:40,duration:.8,ease:'power3.out',scrollTrigger:{trigger:row,start:'top 92%'}});
+  row.addEventListener('mouseenter',()=>{
+    const src=row.dataset.img;
+    floatBox.style.background=row.dataset.bg;
+    if(src){floatImg.src=src;floatImg.style.display='block'}else{floatImg.style.display='none'}
+    floatBox.classList.add('show');
+  });
+  row.addEventListener('mousemove',e=>{
+    const x=Math.min(e.clientX+24,innerWidth-350);
+    const y=Math.max(16,Math.min(e.clientY-90,innerHeight-220));
+    floatBox.style.left=x+'px';
+    floatBox.style.top=y+'px';
+  });
+  row.addEventListener('mouseleave',()=>floatBox.classList.remove('show'));
+});
+/* services accordion */
+$$('.row').forEach(r=>r.addEventListener('click',()=>{const was=r.classList.contains('o');$$('.row').forEach(x=>x.classList.remove('o'));if(!was)r.classList.add('o')}));
+/* nav smooth + back to top */
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=a.getAttribute('href');if(t.length>1&&$(t)){e.preventDefault();$(t).scrollIntoView({behavior:'smooth'})}}));
+$('footer span:last-child').style.cursor='pointer';$('footer span:last-child').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+/* kursor */
+const rx=gsap.quickTo('#ring','x',{duration:.4,ease:'power3'}),ry=gsap.quickTo('#ring','y',{duration:.4,ease:'power3'});
+addEventListener('mousemove',e=>{gsap.set('#dot',{x:e.clientX,y:e.clientY});rx(e.clientX);ry(e.clientY)});
+$$('a,.row,.job').forEach(el=>{el.addEventListener('mouseenter',()=>$('#ring').classList.add('h'));el.addEventListener('mouseleave',()=>$('#ring').classList.remove('h'))});
+</script>
+</body>
+</html>

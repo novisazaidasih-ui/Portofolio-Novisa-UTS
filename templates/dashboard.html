@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dasbor Pengelola — {{ profile.brand_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --cream:#e9e8e3; --ink:#0b0b0d; --mute:#8a8a86; --acc:#4d7cff; --line:#26262a; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Outfit',system-ui,sans-serif;
+      background:var(--ink); color:var(--cream);
+      padding-bottom:80px;
+    }
+    a { color:inherit; text-decoration:none; }
+    header {
+      position:sticky; top:0; z-index:40; background:#0b0b0dee; backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--line); padding:18px 5vw;
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+    }
+    header h1 { font-size:20px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .nav-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn {
+      display:inline-block; padding:10px 18px; font-family:inherit; font-size:12px;
+      font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+      border:1px solid #333; background:transparent; color:var(--cream); cursor:pointer; transition:.25s;
+    }
+    .btn:hover { background:var(--cream); color:var(--ink); border-color:var(--cream); }
+    .btn-primary { background:var(--cream); color:var(--ink); border-color:var(--cream); }
+    .btn-primary:hover { background:var(--acc); color:#fff; border-color:var(--acc); }
+    .btn-danger { border-color:#7f1d1d; color:#fca5a5; }
+    .btn-danger:hover { background:#dc2626; color:#fff; border-color:#dc2626; }
+
+    .tabs {
+      display:flex; gap:18px; overflow-x:auto; padding:12px 5vw;
+      border-bottom:1px solid var(--line); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute);
+    }
+    .tabs a:hover { color:var(--cream); }
+
+    main { max-width:1040px; margin:0 auto; padding:32px 5vw 0; display:grid; gap:36px; }
+    .card { border:1px solid var(--line); background:#111114; padding:28px; }
+    .card h2 { font-size:24px; font-weight:800; letter-spacing:-.02em; margin-bottom:6px; }
+    .card p.desc { font-size:13px; color:var(--mute); margin-bottom:22px; }
+
+    .grid-2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+    .full { grid-column:1 / -1; }
+
+    label { display:block; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); margin-bottom:6px; }
+    input, textarea {
+      width:100%; padding:11px 13px; background:var(--ink); border:1px solid #303036;
+      color:var(--cream); font-family:inherit; font-size:14px;
+    }
+    input:focus, textarea:focus { outline:none; border-color:var(--cream); }
+    textarea { resize:vertical; min-height:76px; }
+
+    .add-box { background:var(--ink); border:1px solid var(--line); padding:20px; margin-bottom:22px; }
+    .item-list { display:grid; gap:12px; }
+    .item {
+      border:1px solid var(--line); background:var(--ink); padding:16px 18px;
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;
+    }
+    .item-info h4 { font-size:17px; font-weight:600; }
+    .item-info small { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); display:block; margin-bottom:4px; }
+    .item-info p { font-size:13px; color:#b5b5b0; margin-top:4px; max-width:620px; line-height:1.5; }
+    .item-actions { display:flex; gap:8px; }
+
+    .alert { padding:14px 18px; font-size:13px; border:1px solid; }
+    .alert.error { border-color:#ff5c5c; color:#ff8a8a; background:#ff5c5c14; }
+    .alert.success { border-color:#4ade80; color:#86efac; background:#4ade8014; }
+
+    /* Modal */
+    .modal {
+      position:fixed; inset:0; z-index:100; background:#000c;
+      display:none; place-items:center; padding:20px;
+    }
+    .modal.open { display:grid; }
+    .modal-box { width:100%; max-width:520px; background:#111114; border:1px solid #333; padding:28px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .modal-fields { display:grid; gap:14px; margin-bottom:20px; }
+
+    @media(max-width:768px) {
+      .grid-2, .grid-3 { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>{{ profile.brand_name }}● DASHBOARD</h1>
+    <div class="nav-actions">
+      <a href="{{ url_for('index') }}" target="_blank" class="btn">Lihat Portofolio ↗</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <a href="#profile-sec">01. Profil & Statistik</a>
+    <a href="#skills-sec">02. Skills ({{ skills|length }})</a>
+    <a href="#exp-sec">03. Pengalaman ({{ experiences|length }})</a>
+    <a href="#works-sec">04. Proyek ({{ projects|length }})</a>
+    <a href="#srv-sec">05. Layanan ({{ services|length }})</a>
+  </div>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- 1. PROFIL & STATISTIK -->
+    <section class="card" id="profile-sec">
+      <h2>01. Profil Utama & Statistik</h2>
+      <p class="desc">Mengatur teks Hero, About Me, statistik angka, foto, serta kontak dan tautan sosial media.</p>
+
+      <form method="POST" action="{{ url_for('update_profile') }}" class="grid-2">
+        <div>
+          <label>Brand / Logo Text *</label>
+          <input type="text" name="brand_name" value="{{ profile.brand_name }}" required />
+        </div>
+        <div>
+          <label>Hero Headline Utama *</label>
+          <input type="text" name="hero_title" value="{{ profile.hero_title }}" required />
+        </div>
+        <div>
+          <label>Hero Subheadline *</label>
+          <input type="text" name="hero_subtitle" value="{{ profile.hero_subtitle }}" required />
+        </div>
+        <div>
+          <label>Tag Kiri Bawah *</label>
+          <input type="text" name="tag_left" value="{{ profile.tag_left }}" required />
+        </div>
+        <div class="full">
+          <label>Deskripsi Singkat Hero (Kanan) *</label>
+          <input type="text" name="hero_lead" value="{{ profile.hero_lead }}" required />
+        </div>
+        <div>
+          <label>Tag Kanan Bawah (Gunakan Enter untuk baris baru) *</label>
+          <textarea name="tag_right" required>{{ profile.tag_right }}</textarea>
+        </div>
+        <div>
+          <label>Teks About Me *</label>
+          <textarea name="about_text" required>{{ profile.about_text }}</textarea>
+        </div>
+        <div>
+          <label>Foto Hero (nama file di static/ atau URL)</label>
+          <input type="text" name="portrait_url" value="{{ profile.portrait_url or '' }}" placeholder="foto.png atau https://..." />
+        </div>
+        <div>
+          <label>Foto About (nama file di static/ atau URL)</label>
+          <input type="text" name="about_image_url" value="{{ profile.about_image_url or '' }}" placeholder="foto2.jpg atau https://..." />
+        </div>
+
+        <div class="grid-3 full">
+          <div>
+            <label>Statistik 1 (Angka) *</label>
+            <input type="number" name="stat1_num" value="{{ profile.stat1_num }}" min="0" required />
+            <input type="text" name="stat1_label" value="{{ profile.stat1_label }}" style="margin-top:8px" required />
+          </div>
+          <div>
+            <label>Statistik 2 (Angka) *</label>
+            <input type="number" name="stat2_num" value="{{ profile.stat2_num }}" min="0" required />
+            <input type="text" name="stat2_label" value="{{ profile.stat2_label }}" style="margin-top:8px" required />
+          </div>
+          <div>
+            <label>Statistik 3 (Angka) *</label>
+            <input type="number" name="stat3_num" value="{{ profile.stat3_num }}" min="0" required />
+            <input type="text" name="stat3_label" value="{{ profile.stat3_label }}" style="margin-top:8px" required />
+          </div>
+        </div>
+
+        <div>
+          <label>Email Kontak *</label>
+          <input type="email" name="email" value="{{ profile.email }}" required />
+        </div>
+        <div>
+          <label>URL Instagram</label>
+          <input type="text" name="instagram_url" value="{{ profile.instagram_url or '' }}" />
+        </div>
+        <div>
+          <label>URL LinkedIn</label>
+          <input type="text" name="linkedin_url" value="{{ profile.linkedin_url or '' }}" />
+        </div>
+        <div>
+          <label>URL Behance / GitHub</label>
+          <input type="text" name="behance_url" value="{{ profile.behance_url or '' }}" />
+        </div>
+
+        <div class="full" style="margin-top:6px">
+          <button type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. CRUD SKILLS (MARQUEE) -->
+    <section class="card" id="skills-sec">
+      <h2>02. Kelola Skills (Marquee)</h2>
+      <p class="desc">Teks berjalan di bawah Hero section.</p>
+
+      <form method="POST" action="{{ url_for('add_skill') }}" class="add-box grid-2">
+        <div>
+          <label>Nama Skill Baru *</label>
+          <input type="text" name="name" placeholder="Contoh: PYTHON FLASK" required />
+        </div>
+        <div style="display:flex;align-items:end">
+          <button type="submit" class="btn btn-primary">+ Tambah Skill</button>
+        </div>
+      </form>
+
+      <div class="item-list">
+        {% for s in skills %}
+        <div class="item">
+          <div class="item-info">
+            <h4>{{ s.name }}</h4>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn" onclick="openModal('Edit Skill', '/dashboard/skills/edit/{{ s.id }}', [{label:'Nama Skill *', name:'name', value:'{{ s.name }}', required:true}])">Edit</button>
+            <form method="POST" action="{{ url_for('delete_skill', id=s.id) }}" onsubmit="return confirm('Hapus skill ini?')">
+              <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 3. CRUD PENGALAMAN -->
+    <section class="card" id="exp-sec">
+      <h2>03. Kelola Pengalaman (Where I've Been)</h2>
+      <p class="desc">Kartu perjalanan karier yang bergulir horizontal.</p>
+
+      <form method="POST" action="{{ url_for('add_experience') }}" class="add-box grid-2">
+        <div>
+          <label>Periode *</label>
+          <input type="text" name="period" placeholder="2025 — Sekarang" required />
+        </div>
+        <div>
+          <label>Peran / Jabatan *</label>
+          <input type="text" name="role" placeholder="Full-Stack Developer" required />
+        </div>
+        <div class="full">
+          <label>Deskripsi *</label>
+          <textarea name="description" placeholder="Jelaskan peran dan pencapaianmu..." required></textarea>
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary">+ Tambah Pengalaman</button>
+        </div>
+      </form>
+
+      <div class="item-list">
+        {% for exp in experiences %}
+        <div class="item">
+          <div class="item-info">
+            <small>{{ exp.period }}</small>
+            <h4>{{ exp.role }}</h4>
+            <p>{{ exp.description }}</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn"
+              data-id="{{ exp.id }}" data-period="{{ exp.period }}" data-role="{{ exp.role }}" data-desc="{{ exp.description }}"
+              onclick="editExp(this)">Edit</button>
+            <form method="POST" action="{{ url_for('delete_experience', id=exp.id) }}" onsubmit="return confirm('Hapus pengalaman ini?')">
+              <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 4. CRUD PROYEK -->
+    <section class="card" id="works-sec">
+      <h2>04. Kelola Proyek (Landing Pages)</h2>
+      <p class="desc">Galeri karya portofolio asimetris.</p>
+
+      <form method="POST" action="{{ url_for('add_project') }}" class="add-box grid-2">
+        <div>
+          <label>Judul Proyek *</label>
+          <input type="text" name="title" placeholder="Nama Proyek" required />
+        </div>
+        <div>
+          <label>Kategori *</label>
+          <input type="text" name="category" placeholder="Web App / Branding / UI/UX" required />
+        </div>
+        <div>
+          <label>Tahun *</label>
+          <input type="text" name="year" placeholder="2026" required />
+        </div>
+        <div>
+          <label>File Gambar (di static/) atau URL</label>
+          <input type="text" name="image_url" placeholder="proyek1.jpg atau https://..." />
+        </div>
+        <div>
+          <label>CSS Gradient Cadangan</label>
+          <input type="text" name="gradient" value="linear-gradient(160deg,#2b2b2b,#8a7560)" />
+        </div>
+        <div>
+          <label>Link Proyek / Demo</label>
+          <input type="text" name="demo_url" placeholder="https://... atau #" />
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary">+ Tambah Proyek</button>
+        </div>
+      </form>
+
+      <div class="item-list">
+        {% for p in projects %}
+        <div class="item">
+          <div class="item-info">
+            <small>{{ p.category }} · {{ p.year }}</small>
+            <h4>{{ p.title }}</h4>
+            <p>Gambar: {{ p.image_url or 'Gradient default' }} | Link: {{ p.demo_url }}</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn"
+              data-id="{{ p.id }}" data-title="{{ p.title }}" data-category="{{ p.category }}"
+              data-year="{{ p.year }}" data-gradient="{{ p.gradient }}" data-image="{{ p.image_url or '' }}"
+              data-demo="{{ p.demo_url or '#' }}"
+              onclick="editProject(this)">Edit</button>
+            <form method="POST" action="{{ url_for('delete_project', id=p.id) }}" onsubmit="return confirm('Hapus proyek ini?')">
+              <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 5. CRUD LAYANAN -->
+    <section class="card" id="srv-sec">
+      <h2>05. Kelola Layanan (Services Accordion)</h2>
+      <p class="desc">Daftar layanan interaktif di bagian bawah.</p>
+
+      <form method="POST" action="{{ url_for('add_service') }}" class="add-box grid-2">
+        <div class="full">
+          <label>Judul Layanan *</label>
+          <input type="text" name="title" placeholder="Contoh: Full-Stack Development" required />
+        </div>
+        <div class="full">
+          <label>Deskripsi Layanan *</label>
+          <textarea name="description" placeholder="Penjelasan singkat layanan..." required></textarea>
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary">+ Tambah Layanan</button>
+        </div>
+      </form>
+
+      <div class="item-list">
+        {% for srv in services %}
+        <div class="item">
+          <div class="item-info">
+            <h4>{{ srv.title }}</h4>
+            <p>{{ srv.description }}</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn"
+              data-id="{{ srv.id }}" data-title="{{ srv.title }}" data-desc="{{ srv.description }}"
+              onclick="editService(this)">Edit</button>
+            <form method="POST" action="{{ url_for('delete_service', id=srv.id) }}" onsubmit="return confirm('Hapus layanan ini?')">
+              <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL EDIT DINAMIS -->
+  <div class="modal" id="editModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Edit Data</h3>
+        <button type="button" class="btn" onclick="closeModal()">✕</button>
+      </div>
+      <form id="modalForm" method="POST">
+        <div class="modal-fields" id="modalFields"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('editModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalForm = document.getElementById('modalForm');
+    const modalFields = document.getElementById('modalFields');
+
+    function openModal(title, action, fields) {
+      modalTitle.textContent = title;
+      modalForm.action = action;
+      modalFields.innerHTML = '';
+
+      fields.forEach(f => {
+        const div = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.textContent = f.label;
+        div.appendChild(lbl);
+
+        const el = document.createElement(f.textarea ? 'textarea' : 'input');
+        if (!f.textarea) el.type = f.type || 'text';
+        el.name = f.name;
+        el.value = f.value || '';
+        el.required = !!f.required;
+        div.appendChild(el);
+        modalFields.appendChild(div);
+      });
+
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    function editExp(btn) {
+      openModal('Edit Pengalaman', `/dashboard/experiences/edit/${btn.dataset.id}`, [
+        { label: 'Periode *', name: 'period', value: btn.dataset.period, required: true },
+        { label: 'Peran / Jabatan *', name: 'role', value: btn.dataset.role, required: true },
+        { label: 'Deskripsi *', name: 'description', value: btn.dataset.desc, textarea: true, required: true }
+      ]);
+    }
+
+    function editProject(btn) {
+      openModal('Edit Proyek', `/dashboard/projects/edit/${btn.dataset.id}`, [
+        { label: 'Judul Proyek *', name: 'title', value: btn.dataset.title, required: true },
+        { label: 'Kategori *', name: 'category', value: btn.dataset.category, required: true },
+        { label: 'Tahun *', name: 'year', value: btn.dataset.year, required: true },
+        { label: 'Gambar (static/ atau URL)', name: 'image_url', value: btn.dataset.image },
+        { label: 'CSS Gradient', name: 'gradient', value: btn.dataset.gradient },
+        { label: 'Link Demo / Proyek', name: 'demo_url', value: btn.dataset.demo }
+      ]);
+    }
+
+    function editService(btn) {
+      openModal('Edit Layanan', `/dashboard/services/edit/${btn.dataset.id}`, [
+        { label: 'Judul Layanan *', name: 'title', value: btn.dataset.title, required: true },
+        { label: 'Deskripsi *', name: 'description', value: btn.dataset.desc, textarea: true, required: true }
+      ]);
+    }
+  </script>
+</body>
+</html>
