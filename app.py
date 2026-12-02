@@ -1,9 +1,12 @@
 import os
+import re
 import shutil
 import sqlite3
+from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-conn = sqlite3.connect(DB_NAME)
+SOURCE_DB = os.path.join(BASE_DIR, "portfolio.db")
 
 if os.environ.get("VERCEL"):
     DB_NAME = "/tmp/portfolio.db"
@@ -19,12 +22,9 @@ app.secret_key = os.environ.get("SECRET_KEY", "novisa-uts-pemweb-2026")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "portfolio.db")
-
 
 def get_db():
-    conn = sqlite3.connect(DATABASE)
+    conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
