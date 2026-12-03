@@ -272,6 +272,32 @@
         {% endfor %}
       </div>
     </section>
+    <section class="card" id="edu-sec" style="margin-top:28px;padding:24px;border:1px solid #333;border-radius:12px;">
+  <h2 style="margin-bottom:16px;">Kelola Riwayat Pendidikan (Education)</h2>
+
+  <!-- Form Tambah Pendidikan -->
+  <form action="{{ url_for('add_education') }}" method="POST" style="display:grid;gap:10px;margin-bottom:24px;">
+    <input type="text" name="period" placeholder="Periode (contoh: 2025 — Present)" required>
+    <input type="text" name="institution" placeholder="Nama Kampus / Sekolah" required>
+    <textarea name="description" rows="2" placeholder="Jurusan / keterangan singkat" required></textarea>
+    <button type="submit">+ Tambah Pendidikan</button>
+  </form>
+
+  <!-- Daftar & Form Edit/Hapus Pendidikan -->
+  {% for edu in educations %}
+  <div style="border-top:1px solid #333;padding:16px 0;">
+    <form action="{{ url_for('edit_education', id=edu.id) }}" method="POST" style="display:grid;gap:8px;margin-bottom:8px;">
+      <input type="text" name="period" value="{{ edu.period }}" required>
+      <input type="text" name="institution" value="{{ edu.institution }}" required>
+      <textarea name="description" rows="2" required>{{ edu.description }}</textarea>
+      <button type="submit">Simpan Perubahan</button>
+    </form>
+    <form action="{{ url_for('delete_education', id=edu.id) }}" method="POST" onsubmit="return confirm('Hapus riwayat pendidikan ini?')">
+      <button type="submit" style="background:#dc2626;color:#fff;">Hapus</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
 
     <!-- 4. CRUD PROYEK -->
     <section class="card" id="works-sec">
@@ -444,5 +470,29 @@
       ]);
     }
   </script>
+  <section id="edu-sec" style="margin-top:40px;padding:24px;border:1px solid #333;border-radius:12px;">
+  <h2 style="margin-bottom:16px;">06. Kelola Riwayat Pendidikan (Education)</h2>
+
+  <form action="{{ url_for('add_education') }}" method="POST" style="display:grid;gap:10px;margin-bottom:24px;">
+    <input type="text" name="period" placeholder="Periode (contoh: 2025 — Present)" required>
+    <input type="text" name="institution" placeholder="Nama Kampus / Sekolah" required>
+    <textarea name="description" rows="2" placeholder="Jurusan / keterangan singkat" required></textarea>
+    <button type="submit">+ Tambah Pendidikan</button>
+  </form>
+
+  {% for edu in educations %}
+  <div style="border-top:1px solid #333;padding:16px 0;">
+    <form action="{{ url_for('edit_education', id=edu.id) }}" method="POST" style="display:grid;gap:8px;margin-bottom:8px;">
+      <input type="text" name="period" value="{{ edu.period }}" required>
+      <input type="text" name="institution" value="{{ edu.institution }}" required>
+      <textarea name="description" rows="2" required>{{ edu.description }}</textarea>
+      <button type="submit">Simpan Perubahan</button>
+    </form>
+    <form action="{{ url_for('delete_education', id=edu.id) }}" method="POST" onsubmit="return confirm('Hapus riwayat pendidikan ini?')">
+      <button type="submit" style="background:#dc2626;color:#fff;">Hapus</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
 </body>
 </html>
