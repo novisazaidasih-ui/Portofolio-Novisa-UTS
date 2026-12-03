@@ -98,7 +98,24 @@ def init_db():
             description TEXT NOT NULL
         )
     """)
+    # 6. Tabel Riwayat Pendidikan (Tampil pada Horizontal Scroll "MY EDUCATION.")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS educations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            period TEXT NOT NULL,
+            institution TEXT NOT NULL,
+            description TEXT NOT NULL
+        )
+    """)
 
+    if not cursor.execute("SELECT id FROM educations LIMIT 1").fetchone():
+        cursor.executemany(
+            "INSERT INTO educations (period, institution, description) VALUES (?, ?, ?)",
+            [
+                ("2025 — Present", "Universitas Nahdlatul Ulama Yogyakarta", "Bachelor of Informatics — Focusing on full-stack web development, relational database systems, and UI/UX design."),
+                ("2022 — 2025", "Senior High School", "Active in Youth Red Cross (PMR) organization and foundational computing activities."),
+            ]
+        )
     # Seed Data Awal sesuai isi asli index (2).html
     if not cursor.execute("SELECT id FROM profile WHERE id = 1").fetchone():
         cursor.execute("""
@@ -210,9 +227,20 @@ def index():
     profile = conn.execute("SELECT * FROM profile WHERE id = 1").fetchone()
     skills = conn.execute("SELECT * FROM skills ORDER BY id ASC").fetchall()
     experiences = conn.execute("SELECT * FROM experiences ORDER BY id ASC").fetchall()
+    educations = conn.execute("SELECT * FROM educations ORDER BY id ASC").fetchall()  # <-- TAMBAH INI
     projects = conn.execute("SELECT * FROM projects ORDER BY id ASC").fetchall()
     services = conn.execute("SELECT * FROM services ORDER BY id ASC").fetchall()
     conn.close()
+
+    return render_template(
+        "index.html",
+        profile=profile,
+        skills=skills,
+        experiences=experiences,
+        educations=educations,  # <-- TAMBAH INI
+        projects=projects,
+        services=services
+    )
 
     return render_template(
         "index.html",
@@ -261,9 +289,20 @@ def dashboard():
     profile = conn.execute("SELECT * FROM profile WHERE id = 1").fetchone()
     skills = conn.execute("SELECT * FROM skills ORDER BY id ASC").fetchall()
     experiences = conn.execute("SELECT * FROM experiences ORDER BY id ASC").fetchall()
+    educations = conn.execute("SELECT * FROM educations ORDER BY id ASC").fetchall()  # <-- TAMBAH INI
     projects = conn.execute("SELECT * FROM projects ORDER BY id ASC").fetchall()
     services = conn.execute("SELECT * FROM services ORDER BY id ASC").fetchall()
     conn.close()
+
+    return render_template(
+        "dashboard.html",
+        profile=profile,
+        skills=skills,
+        experiences=experiences,
+        educations=educations,  # <-- TAMBAH INI
+        projects=projects,
+        services=services
+    )
 
     return render_template(
         "dashboard.html",
@@ -569,6 +608,60 @@ def delete_service(id):
     flash("Layanan berhasil dihapus.", "success")
     return redirect(url_for("dashboard") + "#srv-sec")
 
+# 6. CRUD RIWAYAT PENDIDIKAN (EDUCATION)
+@app.route("/dashboard/educations/add", methods=["POST"])
+@login_required
+def add_education():
+    period = request.form.get("period", "").strip()
+    institution = request.form.get("institution", "").strip()
+    description = request.form.get("description", "").strip()
+
+    if not all([period, institution, description]):
+        flash("Periode, nama institusi/sekolah, dan deskripsi wajib diisi.", "error")
+        return redirect(url_for("dashboard") + "#edu-sec")
+
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO educations (period, institution, description) VALUES (?, ?, ?)",
+        (period, institution, description)
+    )
+    conn.commit()
+    conn.close()
+    flash("Riwayat pendidikan berhasil ditambahkan.", "success")
+    return redirect(url_for("dashboard") + "#edu-sec")
+
+
+@app.route("/dashboard/educations/edit/<int:id>", methods=["POST"])
+@login_required
+def edit_education(id):
+    period = request.form.get("period", "").strip()
+    institution = request.form.get("institution", "").strip()
+    description = request.form.get("description", "").strip()
+
+    if not all([period, institution, description]):
+        flash("Semua kolom riwayat pendidikan wajib diisi.", "error")
+        return redirect(url_for("dashboard") + "#edu-sec")
+
+    conn = get_db()
+    conn.execute(
+        "UPDATE educations SET period = ?, institution = ?, description = ? WHERE id = ?",
+        (period, institution, description, id)
+    )
+    conn.commit()
+    conn.close()
+    flash("Riwayat pendidikan berhasil diperbarui.", "success")
+    return redirect(url_for("dashboard") + "#edu-sec")
+
+
+@app.route("/dashboard/educations/delete/<int:id>", methods=["POST"])
+@login_required
+def delete_education(id):
+    conn = get_db()
+    conn.execute("DELETE FROM educations WHERE id = ?", (id,))
+    conn.commit()
+    conn.close()
+    flash("Riwayat pendidikan berhasil dihapus.", "success")
+    return redirect(url_for("dashboard") + "#edu-sec")
 
 if __name__ == "__main__":
     app.run(debug=True)
