@@ -125,8 +125,7 @@ footer{padding:28px 5vw;display:flex;justify-content:space-between;font-size:11p
   <div id="count">000</div>
 </div>
 
-<nav><b>{{ profile.brand_name }}●</b><div><a href="#about">About</a><a href="#exp">Experience</a><a href="#works">Works</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="{{ url_for('dashboard') if session.get('logged_in') else url_for('login') }}">{{ 'Dashboard' if session.get('logged_in') else 'Admin' }}</a></div></nav>
-
+<nav><b>{{ profile.brand_name }}●</b><div><a href="#about">About</a><a href="#exp">Experience</a><a href="#edu">Education</a><a href="#works">Works</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="{{ url_for('dashboard') if session.get('logged_in') else url_for('login') }}">{{ 'Dashboard' if session.get('logged_in') else 'Admin' }}</a></div></nav>
 <header class="hero">
   <h1 class="sp" id="h1">{{ profile.hero_title }}</h1>
   <h2>{{ profile.hero_subtitle }}</h2>
@@ -178,6 +177,14 @@ footer{padding:28px 5vw;display:flex;justify-content:space-between;font-size:11p
     <h2>WHERE<br>I’VE BEEN.</h2>
     {% for exp in experiences %}
     <div class="job"><div><small>{{ exp.period }}</small><h3>{{ exp.role }}</h3><p>{{ exp.description }}</p></div><i>{{ '%02d' % loop.index }}</i></div>
+    {% endfor %}
+  </div>
+</section>
+<section class="exp" id="edu">
+  <div class="track">
+    <h2>MY<br>EDUCATION.</h2>
+    {% for edu in educations %}
+    <div class="job"><div><small>{{ edu.period }}</small><h3>{{ edu.institution }}</h3><p>{{ edu.description }}</p></div><i>{{ '%02d' % loop.index }}</i></div>
     {% endfor %}
   </div>
 </section>
@@ -253,8 +260,12 @@ gsap.to('#abg',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.about',start:'t
 gsap.to(words,{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'#para',start:'top 80%',end:'bottom 45%',scrub:1}});
 $$('[data-n]').forEach(c=>ScrollTrigger.create({trigger:c,start:'top 90%',once:true,onEnter:()=>{const o={v:0};gsap.to(o,{v:+c.dataset.n,duration:1.6,ease:'power2.out',onUpdate:()=>c.textContent=Math.round(o.v)})}}));
 /* experience horizontal */
-const tr=$('#track');
-gsap.to(tr,{x:()=>-(tr.scrollWidth-innerWidth),ease:'none',scrollTrigger:{trigger:'.exp',pin:true,scrub:1,end:()=>'+='+(tr.scrollWidth-innerWidth),invalidateOnRefresh:true}});
+/* experience & education horizontal */
+$$('.exp').forEach(sec=>{
+  const tr=sec.querySelector('.track');
+  const dist=()=>Math.max(0,tr.scrollWidth-innerWidth);
+  gsap.to(tr,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:sec,pin:true,scrub:1,end:()=>'+='+dist(),invalidateOnRefresh:true}});
+})
 /* works list + floating preview */
 const floatBox=$('#workFloat'),floatImg=$('#workFloatImg');
 $$('.work-row').forEach(row=>{
